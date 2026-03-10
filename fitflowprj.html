@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<!--
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║                    FitFlow Web Application                       ║
+  ║  CO1 - Internet Fundamentals, HTML & Introductory CSS           ║
+  ║  CO2 - HTML Forms, Semantic Tags & CSS Layouts                  ║
+  ║  CO3 - JavaScript Programming Essentials                        ║
+  ║  CO4 - JavaScript Interactivity                                 ║
+  ║  CO5 - Advanced Web Development & Deployment                    ║
+  ╚══════════════════════════════════════════════════════════════════╝
+-->
+<html lang="en">
+<head>
+  <!-- CO1: Meta tags, charset, viewport — Internet & HTML Fundamentals -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FitFlow - Your personalised fitness and diet tracking dashboard">
+  <meta name="author" content="FitFlow">
+  <!-- CO5: External web font loaded via CDN link (deployment concept) -->
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <!-- CO5: External Chart.js library via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <title>FitFlow | Fitness Dashboard</title>
+
+  <style>
+    /* ══════════════════════════════════════════════════
+       CO1: Introductory CSS — variables, resets, base
+       CO2: Comprehensive CSS Layouts — Flexbox & Grid
+    ══════════════════════════════════════════════════ */
+
+    /* CO1: CSS Custom Properties (Variables) */
+    :root {
+      --dark:     #0a0f1e;
+      --dark2:    #111827;
+      --panel:    #161d2e;
+      --accent:   #4fffb0;
+      --accent2:  #00c97a;
+      --orange:   #ff6b35;
+      --blue:     #4facfe;
+      --bg:       #f4f7ff;
+      --white:    #ffffff;
+      --text:     #0a0f1e;
+      --muted:    #64748b;
+      --border:   rgba(0,0,0,0.07);
+      --radius:   18px;
+      --shadow:   0 8px 32px rgba(0,0,0,0.08);
+      --sidebar-w: 280px;
+    }
+
+    /* CO1: Universal CSS Reset */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* CO1: Base body styles — font, background, color */
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ── CO1: Heading font — typography fundamentals ── */
+    h1, h2, h3, h4, .logo {
+      font-family: 'Syne', sans-serif;
+    }
+
+    /* ══════════════════════════════════════════════════
+       CO2: Semantic HTML Layout — auth screen
+    ══════════════════════════════════════════════════ */
+    /* CO2: Full-viewport flex centering */
+    #auth-container, #profile-container {
+      min-height: 100vh;
+      display: flex;           /* CO2: Flexbox layout */
+      align-items: center;
+      justify-content: center;
+      background: var(--dark);
+      background-image:
+        radial-gradient(ellipse at 15% 40%, rgba(79,255,176,0.08) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 70%, rgba(79,172,254,0.06) 0%, transparent 50%);
+    }
+
+    .auth-card {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 28px;
+      padding: 52px 48px;
+      width: 440px;
+      box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+      animation: authEntry 0.5s cubic-bezier(.22,.68,0,1.15);
+    }
+
+    /* CO4: CSS Keyframe Animation */
+    @keyframes authEntry {
+      from { opacity: 0; transform: translateY(32px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(0)    scale(1);    }
+    }
+
+    .auth-logo {
+      font-size: 32px; font-weight: 800;
+      color: var(--accent); letter-spacing: -1.5px;
+      margin-bottom: 4px;
+    }
+
+    .auth-sub {
+      font-size: 13px; color: rgba(255,255,255,0.3);
+      margin-bottom: 38px; letter-spacing: 0.02em;
+    }
+
+    .auth-card h2 {
+      font-size: 22px; font-weight: 700;
+      color: white; margin-bottom: 30px; letter-spacing: -0.5px;
+    }
+
+    /* CO1: Decorative section label */
+    .co-badge {
+      font-size: 9px; font-weight: 700; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--accent);
+      background: rgba(79,255,176,0.1);
+      border: 1px solid rgba(79,255,176,0.2);
+      border-radius: 4px; padding: 3px 8px;
+      display: inline-block; margin-bottom: 14px;
+    }
+
+    /* ══════════════════════════════════════════════════
+       CO2: HTML Form Styling
+    ══════════════════════════════════════════════════ */
+    .field { margin-bottom: 18px; }
+
+    .field label {
+      display: block;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: rgba(255,255,255,0.4);
+      margin-bottom: 8px;
+    }
+
+    /* CO2: Form input styling */
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1.5px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 14px 18px;
+      color: white;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+      -webkit-appearance: none;
+    }
+
+    .field input::placeholder, .field textarea::placeholder {
+      color: rgba(255,255,255,0.2);
+    }
+
+    /* CO4: Focus interactivity */
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--accent);
+      background: rgba(79,255,176,0.04);
+      box-shadow: 0 0 0 4px rgba(79,255,176,0.1);
+    }
+
+    /* CO2: Form validation styling */
+    .field input:invalid:not(:placeholder-shown) {
+      border-color: var(--orange);
+    }
+
+    .field select option { background: #1c2a3a; color: white; }
+
+    /* CO2: Form submit button */
+    .btn-primary {
+      width: 100%; background: var(--accent); color: var(--dark);
+      border: none; border-radius: 12px; padding: 15px;
+      font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
+      cursor: pointer; margin-top: 8px; letter-spacing: 0.02em;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: #6bffbd;
+      box-shadow: 0 0 32px rgba(79,255,176,0.45);
+      transform: translateY(-2px);
+    }
+
+    .btn-primary:active { transform: translateY(1px); }
+
+    .auth-toggle {
+      text-align: center; margin-top: 24px;
+      font-size: 14px; color: rgba(255,255,255,0.35);
+    }
+
+    .auth-toggle span {
+      color: var(--accent); font-weight: 600; cursor: pointer;
+      text-decoration: underline; text-underline-offset: 3px;
+    }
+
+    /* CO2: CSS Grid for profile fields */
+    .profile-grid {
+      display: grid;                      /* CO2: CSS Grid */
+      grid-template-columns: 1fr 1fr;
+      gap: 0 18px;
+    }
+
+    /* ══════════════════════════════════════════════════
+       CO2: Semantic Dashboard Layout
+    ══════════════════════════════════════════════════ */
+    .dashboard-wrapper {
+      display: flex;          /* CO2: Flexbox for sidebar + main */
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* CO2: <aside> element for sidebar — semantic HTML */
+    aside.sidebar {
+      width: var(--sidebar-w);
+      background: var(--dark);
+      color: white;
+      display: flex; flex-direction: column;
+      padding: 32px 20px 26px;
+      flex-shrink: 0;
+      border-right: 1px solid rgba(255,255,255,0.05);
+      position: relative; overflow: hidden;
+    }
+
+    aside.sidebar::after {
+      content: '';
+      position: absolute; bottom: -80px; left: -80px;
+      width: 280px; height: 280px;
+      background: radial-gradient(circle, rgba(79,255,176,0.06), transparent 70%);
+      pointer-events: none;
+    }
+
+    .logo {
+      font-size: 28px; font-weight: 800; color: var(--accent);
+      letter-spacing: -1px; padding: 0 10px; margin-bottom: 4px;
+    }
+
+    .logo-sub {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.18em;
+      text-transform: uppercase; color: rgba(255,255,255,0.18);
+      padding: 0 10px; margin-bottom: 38px;
+    }
+
+    .nav-section-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: rgba(255,255,255,0.2);
+      padding: 0 12px; margin-bottom: 6px;
+    }
+
+    /* CO2: <nav> element — semantic HTML */
+    nav.nav-menu { flex-grow: 1; display: flex; flex-direction: column; gap: 3px; }
+
+    .nav-item {
+      background: transparent; color: rgba(255,255,255,0.45); border: none;
+      text-align: left; padding: 13px 14px; border-radius: 12px; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+      transition: all 0.22s; display: flex; align-items: center; gap: 12px;
+      position: relative;
+    }
+
+    .nav-item .ni-icon { font-size: 16px; width: 22px; text-align: center; flex-shrink: 0; }
+    .nav-item:hover { background: rgba(255,255,255,0.06); color: white; }
+    .nav-item.active { background: rgba(79,255,176,0.1); color: var(--accent); font-weight: 600; }
+
+    /* CO4: Active nav indicator animation */
+    .nav-item.active::before {
+      content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+      width: 3px; height: 60%; background: var(--accent); border-radius: 0 4px 4px 0;
+      animation: indicatorIn 0.3s ease;
+    }
+
+    @keyframes indicatorIn {
+      from { height: 0; opacity: 0; }
+      to   { height: 60%; opacity: 1; }
+    }
+
+    .nav-item.dl-btn {
+      margin-top: 10px; border: 1px dashed rgba(79,255,176,0.25);
+      color: rgba(79,255,176,0.65);
+    }
+
+    .nav-item.dl-btn:hover { background: rgba(79,255,176,0.08); color: var(--accent); border-color: rgba(79,255,176,0.45); }
+
+    .sidebar-divider { border: none; border-top: 1px solid rgba(255,255,255,0.06); margin: 20px 0; }
+
+    .sidebar-user {
+      display: flex; align-items: center; gap: 12px;
+      padding: 13px; border-radius: 12px;
+      background: rgba(255,255,255,0.04); margin-bottom: 10px;
+    }
+
+    .user-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 15px;
+      color: var(--dark); flex-shrink: 0;
+    }
+
+    .u-name { font-size: 13px; font-weight: 600; color: white; }
+    .u-sub  { font-size: 11px; color: rgba(255,255,255,0.28); margin-top: 1px; }
+
+    .btn-logout {
+      background: rgba(255,107,53,0.08); color: var(--orange);
+      border: 1px solid rgba(255,107,53,0.2); border-radius: 12px;
+      padding: 12px; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+      transition: all 0.2s; width: 100%;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+
+    .btn-logout:hover { background: rgba(255,107,53,0.16); border-color: rgba(255,107,53,0.4); }
+
+    /* ══════════════════════════════════════════════════
+       CO2: <main> element — semantic layout
+    ══════════════════════════════════════════════════ */
+    main.main-content {
+      flex-grow: 1; overflow-y: auto;
+      padding: 38px 42px;
+      display: flex; flex-direction: column;
+    }
+
+    .page-header {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      margin-bottom: 30px;
+    }
+
+    .page-header h1 {
+      font-size: 28px; font-weight: 800;
+      color: var(--text); letter-spacing: -0.8px;
+    }
+
+    .page-header h1 span { color: var(--accent2); }
+
+    .date-pill {
+      background: white; border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 16px;
+      font-size: 13px; color: var(--muted); font-weight: 500;
+      box-shadow: var(--shadow);
+    }
+
+    /* CO2: CSS Grid for content sections */
+    .content-section { display: flex; flex-direction: column; gap: 24px; }
+
+    /* ── BMI SECTION ── */
+    /* CO2: CSS Grid layout */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 290px 1fr;   /* CO2: Grid columns */
+      gap: 24px;
+    }
+
+    .bmi-card {
+      background: linear-gradient(160deg, var(--dark2), #1a2540);
+      border-radius: var(--radius); padding: 36px 28px;
+      color: white; text-align: center;
+      position: relative; overflow: hidden;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.25);
+    }
+
+    .bmi-card::before {
+      content: '';
+      position: absolute; top: -60px; right: -60px;
+      width: 220px; height: 220px;
+      background: radial-gradient(circle, rgba(79,255,176,0.15), transparent 65%);
+      border-radius: 50%;
+    }
+
+    .bmi-lbl {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.16em;
+      text-transform: uppercase; color: rgba(255,255,255,0.32);
+      margin-bottom: 16px; position: relative; z-index: 1;
+    }
+
+    .bmi-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 76px; font-weight: 800; line-height: 1;
+      color: var(--accent); margin-bottom: 14px;
+      position: relative; z-index: 1;
+      /* CO4: CSS transition for animated BMI value */
+      transition: color 0.4s ease;
+    }
+
+    .bmi-badge {
+      display: inline-block; padding: 6px 18px; border-radius: 20px;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+      background: rgba(79,255,176,0.12); color: var(--accent);
+      border: 1px solid rgba(79,255,176,0.22);
+      position: relative; z-index: 1;
+    }
+
+    .bmi-badge.over   { background: rgba(255,107,53,0.12); color: var(--orange); border-color: rgba(255,107,53,0.22); }
+    .bmi-badge.under  { background: rgba(255,193,7,0.12);  color: #ffc107;       border-color: rgba(255,193,7,0.22); }
+
+    .bmi-stats {
+      margin-top: 24px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;  /* CO2: nested grid */
+      position: relative; z-index: 1;
+    }
+
+    .bmi-stat {
+      background: rgba(255,255,255,0.05); border-radius: 12px; padding: 13px;
+    }
+
+    .bmi-stat .sv { font-size: 18px; font-weight: 700; color: white; }
+    .bmi-stat .sl { font-size: 10px; color: rgba(255,255,255,0.28); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.07em; }
+
+    /* ── BMI GAUGE (CO4: Canvas/SVG interactivity) ── */
+    .bmi-gauge-wrap {
+      margin-top: 18px; position: relative; z-index: 1;
+    }
+
+    .bmi-gauge-bar {
+      height: 6px; border-radius: 6px;
+      background: linear-gradient(to right, #ffc107 0%, #4fffb0 40%, #ff6b35 100%);
+      position: relative; margin-bottom: 8px;
+    }
+
+    .bmi-gauge-indicator {
+      position: absolute; top: 50%; transform: translate(-50%, -50%);
+      width: 14px; height: 14px; border-radius: 50%;
+      background: white; border: 2px solid var(--dark);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      transition: left 0.8s cubic-bezier(.22,.68,0,1.2);  /* CO4: smooth animation */
+    }
+
+    .bmi-gauge-labels {
+      display: flex; justify-content: space-between;
+      font-size: 10px; color: rgba(255,255,255,0.3);
+    }
+
+    /* ── CHART CARD ── */
+    .chart-card {
+      background: white; border-radius: var(--radius);
+      padding: 28px 30px; box-shadow: var(--shadow); border: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700;
+      color: var(--text); margin-bottom: 20px; letter-spacing: -0.3px;
+    }
+
+    /* CO2: Responsive canvas */
+    canvas { max-width: 100%; }
+
+    /* ── INFO BOX ── */
+    .info-box {
+      background: white; border-radius: var(--radius);
+      padding: 24px 28px; box-shadow: var(--shadow);
+      border: 1px solid var(--border); border-left: 4px solid var(--accent);
+      font-size: 14px; line-height: 1.85; color: #374151;
+    }
+
+    .info-box strong {
+      display: block; font-family: 'Syne', sans-serif;
+      font-size: 16px; font-weight: 700; color: var(--text);
+      margin-bottom: 10px; letter-spacing: -0.3px;
+    }
+
+    /* ── LOG CARD ── */
+    .log-card {
+      background: white; border-radius: var(--radius);
+      padding: 26px 28px; box-shadow: var(--shadow); border: 1px solid var(--border);
+    }
+
+    .log-card h4 {
+      font-size: 15px; font-weight: 700; margin-bottom: 16px; color: var(--text);
+    }
+
+    /* CO2: Flexbox log group */
+    .log-group { display: flex; gap: 10px; }
+
+    .log-group input {
+      flex: 1; background: var(--bg); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 13px 18px;
+      font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text); outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .log-group input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(79,255,176,0.12); }
+    .log-group input::placeholder { color: var(--muted); }
+
+    .btn-save {
+      background: var(--accent); color: var(--dark); border: none; border-radius: 12px;
+      padding: 13px 24px; font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: all 0.2s;
+    }
+
+    .btn-save:hover { background: #6bffbd; box-shadow: 0 6px 20px rgba(79,255,176,0.35); transform: translateY(-2px); }
+    .btn-save:active { transform: translateY(0); }
+
+    /* CO4: Animated activity list */
+    .activity-list { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-top: 16px; }
+
+    .activity-item {
+      display: flex; align-items: center; gap: 13px;
+      padding: 14px 18px; background: var(--bg); border-radius: 12px;
+      font-size: 14px; color: var(--text);
+      border: 1.5px solid transparent; transition: border-color 0.2s, transform 0.2s;
+      animation: itemSlide 0.3s ease;  /* CO4: entry animation */
+    }
+
+    @keyframes itemSlide {
+      from { opacity: 0; transform: translateX(-12px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .activity-item:hover { border-color: rgba(79,255,176,0.35); transform: translateX(4px); }
+
+    .adot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+    .adot.diet { background: var(--orange); }
+
+    .atime { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+    /* ── DELETE BUTTON ── */
+    .del-btn {
+      background: none; border: none; cursor: pointer; color: rgba(255,100,100,0.4);
+      font-size: 14px; padding: 2px 6px; border-radius: 6px; transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .del-btn:hover { color: #ff4444; background: rgba(255,0,0,0.08); }
+
+    /* ── CALORIE BANNER ── */
+    .calorie-banner {
+      background: linear-gradient(135deg, #ff6b35, #c94a12); color: white;
+      border-radius: var(--radius); padding: 30px 34px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 12px 36px rgba(255,107,53,0.35);
+    }
+
+    .cb-left h3 { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.7; margin-bottom: 10px; }
+    .cb-left .kcal { font-family: 'Syne', sans-serif; font-size: 56px; font-weight: 800; line-height: 1; letter-spacing: -2px; }
+    .cb-left .ksub { font-size: 13px; opacity: 0.6; margin-top: 6px; }
+    .cb-icon { font-size: 64px; opacity: 0.15; }
+
+    /* ── SECTION HEADINGS ── */
+    .sec-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; margin-bottom: 3px; }
+    .sec-sub { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+
+    /* ══════════════════════════════════════════════════
+       CO5: Progress Tracker — Advanced Feature
+    ══════════════════════════════════════════════════ */
+    .progress-section {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    }
+
+    .progress-card {
+      background: white; border-radius: var(--radius);
+      padding: 22px 24px; box-shadow: var(--shadow); border: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+
+    .progress-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--blue));
+    }
+
+    .pc-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .pc-val   { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; color: var(--text); letter-spacing: -1px; margin-bottom: 8px; }
+    .pc-bar   { height: 6px; background: var(--bg); border-radius: 6px; overflow: hidden; }
+    .pc-fill  { height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--accent), var(--blue)); transition: width 1s cubic-bezier(.22,.68,0,1.2); }
+    .pc-sub   { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+    /* ══════════════════════════════════════════════════
+       CO5: Settings / Profile Update Section
+    ══════════════════════════════════════════════════ */
+    .settings-card {
+      background: white; border-radius: var(--radius);
+      padding: 28px 30px; box-shadow: var(--shadow); border: 1px solid var(--border);
+    }
+
+    .settings-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px;  /* CO2: Grid */
+    }
+
+    /* Fix: settings fields use light theme (white card background) */
+    .settings-card .field label {
+      color: var(--muted);
+      font-size: 11px; font-weight: 700; letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .settings-card .field input,
+    .settings-card .field select {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .settings-card .field input::placeholder {
+      color: var(--muted);
+    }
+
+    .settings-card .field input:focus,
+    .settings-card .field select:focus {
+      border-color: var(--accent2);
+      box-shadow: 0 0 0 3px rgba(0,201,122,0.12);
+      background: white;
+    }
+
+    .settings-card .field select option {
+      background: white; color: var(--text);
+    }
+
+    /* CO5: Range input styling */
+    .field input[type="range"] {
+      padding: 8px 0; background: transparent; border: none; box-shadow: none;
+    }
+
+    .settings-card .field input[type="range"],
+    .s-field input[type="range"] {
+      background: transparent; border: none; box-shadow: none; padding: 8px 0;
+    }
+
+    /* s-field: light-theme fields used inside white settings cards */
+    .s-field label {
+      color: var(--muted) !important;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.09em;
+      text-transform: uppercase; display: block; margin-bottom: 8px;
+    }
+
+    .s-field input,
+    .s-field select {
+      width: 100%;
+      background: var(--bg) !important;
+      border: 1.5px solid rgba(0,0,0,0.1) !important;
+      border-radius: 12px !important;
+      padding: 13px 16px !important;
+      color: var(--text) !important;
+      font-family: 'DM Sans', sans-serif !important;
+      font-size: 15px !important;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .s-field input::placeholder { color: var(--muted) !important; }
+
+    .s-field input:focus,
+    .s-field select:focus {
+      border-color: var(--accent2) !important;
+      background: white !important;
+      box-shadow: 0 0 0 3px rgba(0,201,122,0.12) !important;
+    }
+
+    .s-field select option { background: white; color: var(--text); }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--accent); cursor: pointer;
+      box-shadow: 0 2px 8px rgba(79,255,176,0.4);
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px; background: linear-gradient(90deg, var(--accent), var(--bg) 100%);
+      border-radius: 6px;
+    }
+
+    /* CO5: Toggle switch */
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 0; border-bottom: 1px solid var(--border);
+    }
+
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-lbl { font-size: 14px; font-weight: 500; color: var(--text); }
+    .toggle-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .toggle-switch { position: relative; width: 48px; height: 26px; cursor: pointer; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+
+    .toggle-slider {
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,0.12); border-radius: 26px;
+      transition: background 0.3s;
+    }
+
+    .toggle-slider::before {
+      content: ''; position: absolute;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: white; top: 3px; left: 3px;
+      transition: transform 0.3s cubic-bezier(.22,.68,0,1.3);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    .toggle-switch input:checked + .toggle-slider { background: var(--accent); }
+    .toggle-switch input:checked + .toggle-slider::before { transform: translateX(22px); }
+
+    /* ══════════════════════════════════════════════════
+       CO5: Toast Notification & Empty State
+    ══════════════════════════════════════════════════ */
+    .toast {
+      position: fixed; bottom: 28px; right: 28px;
+      background: var(--dark2); color: white;
+      padding: 14px 22px; border-radius: 14px;
+      font-size: 14px; font-weight: 500;
+      border-left: 4px solid var(--accent);
+      box-shadow: 0 10px 36px rgba(0,0,0,0.3);
+      animation: toastPop 0.35s cubic-bezier(.22,.68,0,1.2);
+      z-index: 9999; display: flex; align-items: center; gap: 10px;
+      max-width: 320px;
+    }
+
+    @keyframes toastPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.95); }
+      to   { opacity: 1; transform: translateY(0)    scale(1);    }
+    }
+
+    .empty-state {
+      text-align: center; padding: 32px 16px;
+      color: var(--muted); font-size: 14px;
+    }
+
+    .empty-icon { font-size: 36px; margin-bottom: 10px; opacity: 0.5; }
+
+    /* CO2: Responsive scrollbar */
+    main.main-content::-webkit-scrollbar { width: 5px; }
+    main.main-content::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 10px; }
+
+    /* CO1: CSS hover & transition on cards (introductory CSS) */
+    .chart-card:hover, .log-card:hover, .settings-card:hover {
+      box-shadow: 0 12px 40px rgba(0,0,0,0.11);
+      transition: box-shadow 0.3s ease;
+    }
+
+    /* CO5: Print stylesheet for report */
+    @media print {
+      aside.sidebar, .btn-logout, .nav-item.dl-btn { display: none; }
+      main.main-content { padding: 20px; }
+      .dashboard-wrapper { height: auto; }
+    }
+
+    /* CO2: Responsive media query */
+    @media (max-width: 900px) {
+      aside.sidebar { width: 70px; }
+      .logo-sub, .nav-item span:not(.ni-icon), .sidebar-user .u-name, .sidebar-user .u-sub { display: none; }
+      .logo { font-size: 18px; padding: 0 4px; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .progress-section { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ══════════════════════════════════════════════
+     CO2: Semantic HTML5 Structure
+     Using: header, main, aside, nav, section, footer, article
+══════════════════════════════════════════════ -->
+
+<!-- CO2: Login Form with semantic HTML -->
+<div id="auth-container" role="main">
+  <div class="auth-card">
+    <div class="auth-logo logo">FitFlow</div>
+    <div class="auth-sub">Your intelligent fitness companion</div>
+    <!-- CO2: <span> badge labelling CO concept -->
+    <span class="co-badge">CO2 · HTML Forms</span>
+    <h2 id="auth-title">Welcome back</h2>
+
+    <!-- CO2: Semantic form with proper input types, labels, required -->
+    <form id="auth-form" onsubmit="handleAuth(event)" novalidate>
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username"
+               placeholder="Enter your username"
+               autocomplete="username" required minlength="3">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password"
+               placeholder="Enter your password"
+               autocomplete="current-password" required minlength="4">
+      </div>
+      <!-- CO2: Submit button inside form -->
+      <button type="submit" class="btn-primary" id="auth-btn">Login</button>
+    </form>
+    <div class="auth-toggle">New here? <span onclick="toggleAuth()">Create an account</span></div>
+  </div>
+</div>
+
+<!-- CO2: Profile setup form with semantic inputs -->
+<div id="profile-container" class="hidden">
+  <div class="auth-card">
+    <div class="auth-logo logo">FitFlow</div>
+    <div class="auth-sub">Let's personalise your plan</div>
+    <span class="co-badge">CO2 · Semantic Forms + Grid Layout</span>
+    <h2>Complete your profile</h2>
+    <!-- CO2: Grid layout applied via CSS above -->
+    <div class="profile-grid">
+      <div class="field">
+        <label for="age">Age</label>
+        <!-- CO2: number input type -->
+        <input type="number" id="age" name="age" placeholder="25" min="10" max="100" required>
+      </div>
+      <div class="field">
+        <label for="gender">Gender</label>
+        <!-- CO2: select element -->
+        <select id="gender" name="gender">
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="height">Height (cm)</label>
+        <input type="number" id="height" name="height" placeholder="170" min="100" max="250" required>
+      </div>
+      <div class="field">
+        <label for="weight">Weight (kg)</label>
+        <input type="number" id="weight" name="weight" placeholder="70" min="30" max="300" required>
+      </div>
+    </div>
+    <!-- CO2: Goal selection using select -->
+    <div class="field">
+      <label for="goal">Fitness Goal</label>
+      <select id="goal" name="goal">
+        <option value="lose">Lose Weight</option>
+        <option value="maintain">Maintain Weight</option>
+        <option value="gain">Gain Muscle</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="saveProfile()">Calculate BMI &amp; Start &#8594;</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     CO2: Semantic Dashboard Layout
+     <aside> sidebar + <main> content
+══════════════════════════════════════════════ -->
+<div id="main-container" class="dashboard-wrapper hidden">
+
+  <!-- CO2: <aside> — semantic sidebar -->
+  <aside class="sidebar">
+    <div class="logo">FitFlow</div>
+    <div class="logo-sub">Fitness Intelligence</div>
+
+    <div class="nav-section-label">Main Menu</div>
+
+    <!-- CO2: <nav> — semantic navigation -->
+    <nav class="nav-menu">
+      <button class="nav-item active" onclick="switchSection('bmi-section', this)">
+        <span class="ni-icon">&#128202;</span><span>Dashboard</span>
+      </button>
+      <button class="nav-item" onclick="switchSection('workout-section', this)">
+        <span class="ni-icon">&#128170;</span><span>Workout Plan</span>
+      </button>
+      <button class="nav-item" onclick="switchSection('diet-section', this)">
+        <span class="ni-icon">&#129361;</span><span>Diet Plan</span>
+      </button>
+      <button class="nav-item" onclick="switchSection('progress-section', this)">
+        <span class="ni-icon">&#128200;</span><span>Progress</span>
+      </button>
+      <button class="nav-item" onclick="switchSection('settings-section', this)">
+        <span class="ni-icon">&#9881;</span><span>Settings</span>
+      </button>
+      <button class="nav-item dl-btn" onclick="downloadReport()">
+        <span class="ni-icon">&#128196;</span><span>Download Report</span>
+      </button>
+    </nav>
+
+    <hr class="sidebar-divider">
+
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-avatar">U</div>
+      <div>
+        <div class="u-name" id="user-display-side">User</div>
+        <div class="u-sub">Active member</div>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="logout()">&#10155;&nbsp; Sign out</button>
+  </aside>
+
+  <!-- CO2: <main> — semantic main content -->
+  <main class="main-content">
+    <div class="page-header">
+      <h1>Hey, <span id="user-display">User</span> &#128075;</h1>
+      <div class="date-pill" id="date-pill"></div>
+    </div>
+
+    <!-- ══ SECTION 1: Dashboard / BMI ══ -->
+    <!-- CO2: <section> — semantic tag -->
+    <section id="bmi-section" class="content-section">
+
+      <div class="stats-grid">
+        <!-- CO1: HTML structure + CSS gradient styling -->
+        <article class="bmi-card">   <!-- CO2: <article> semantic tag -->
+          <div class="bmi-lbl">Body Mass Index</div>
+          <div class="bmi-num" id="bmi-value">--</div>
+          <div class="bmi-badge" id="bmi-status">Calculating&#8230;</div>
+          <div class="bmi-stats">
+            <div class="bmi-stat">
+              <div class="sv" id="meta-weight">--</div>
+              <div class="sl">Weight kg</div>
+            </div>
+            <div class="bmi-stat">
+              <div class="sv" id="meta-height">--</div>
+              <div class="sl">Height cm</div>
+            </div>
+          </div>
+          <!-- CO4: Visual BMI gauge — interactive indicator -->
+          <div class="bmi-gauge-wrap">
+            <div class="bmi-gauge-bar">
+              <div class="bmi-gauge-indicator" id="bmi-gauge-dot" style="left:40%"></div>
+            </div>
+            <div class="bmi-gauge-labels">
+              <span>Under</span><span>Normal</span><span>Over</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- CO3: Chart rendered via JS -->
+        <div class="chart-card">
+          <div class="card-title">&#128200; Workout Consistency — 2025</div>
+          <canvas id="workoutChart" aria-label="Workout consistency chart"></canvas>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ══ SECTION 2: Workout ══ -->
+    <section id="workout-section" class="content-section hidden">
+      <div>
+        <div class="sec-title">Workout Plan</div>
+        <div class="sec-sub">Tailored to your BMI &amp; fitness goals</div>
+        <span class="co-badge">CO3 · Dynamic plan generated by JS logic</span>
+      </div>
+      <div class="info-box" id="workout-suggestion"></div>
+      <div class="log-card">
+        <h4>&#128221; Log Today's Workout</h4>
+        <!-- CO2: Form input group -->
+        <div class="log-group">
+          <input type="text" id="exercise" placeholder="e.g. Running 5km, Bench press 3x10" maxlength="100">
+          <button class="btn-save" onclick="logActivity('workout')">Save Log</button>
+        </div>
+        <!-- CO4: Dynamically rendered list -->
+        <ul class="activity-list" id="workout-list" aria-live="polite"></ul>
+      </div>
+    </section>
+
+    <!-- ══ SECTION 3: Diet ══ -->
+    <section id="diet-section" class="content-section hidden">
+      <div>
+        <div class="sec-title">Diet Plan</div>
+        <div class="sec-sub">Nutrition recommendations based on your profile</div>
+        <span class="co-badge">CO3 · Calorie calculation via JS functions</span>
+      </div>
+      <div class="calorie-banner">
+        <div class="cb-left">
+          <h3>Daily Calorie Goal</h3>
+          <div class="kcal" id="calorie-goal">--</div>
+          <div class="ksub">kcal per day</div>
+        </div>
+        <div class="cb-icon">&#128293;</div>
+      </div>
+      <div class="info-box" id="diet-recommendation"></div>
+      <div class="log-card">
+        <h4>&#127829; Log Today's Meal</h4>
+        <div class="log-group">
+          <input type="text" id="meal" placeholder="e.g. Oats &amp; berries, Grilled chicken salad" maxlength="100">
+          <button class="btn-save" onclick="logActivity('diet')">Save Log</button>
+        </div>
+        <ul class="activity-list" id="diet-list" aria-live="polite"></ul>
+      </div>
+    </section>
+
+    <!-- ══ SECTION 4: Progress ══ -->
+    <!-- CO5: Advanced feature — progress tracking -->
+    <section id="progress-section" class="content-section hidden">
+      <div>
+        <div class="sec-title">Progress Tracker</div>
+        <div class="sec-sub">Your fitness journey at a glance</div>
+        <span class="co-badge">CO5 · Advanced JS · localStorage Data Analytics</span>
+      </div>
+      <!-- CO2: CSS Grid 3-column layout -->
+      <div class="progress-section" id="progress-cards"></div>
+
+      <div class="chart-card">
+        <div class="card-title">&#128293; Weekly Calorie Burn Estimate</div>
+        <canvas id="progressChart" aria-label="Progress line chart"></canvas>
+      </div>
+    </section>
+
+    <!-- ══ SECTION 5: Settings ══ -->
+    <!-- CO5: Advanced feature — user settings, localStorage persistence -->
+    <section id="settings-section" class="content-section hidden">
+      <div>
+        <div class="sec-title">Settings</div>
+        <div class="sec-sub">Update your profile &amp; preferences</div>
+        <span class="co-badge">CO5 · Advanced Web Features · localStorage API</span>
+      </div>
+
+      <!-- CO5: Update profile with form validation -->
+      <div class="settings-card">
+        <div class="card-title">&#128100; Update Profile</div>
+        <div class="settings-grid">
+          <div class="field s-field">
+            <label for="s-weight">New Weight (kg)</label>
+            <input type="number" id="s-weight" placeholder="e.g. 70" min="30" max="300">
+          </div>
+          <div class="field s-field">
+            <label for="s-height">New Height (cm)</label>
+            <input type="number" id="s-height" placeholder="e.g. 170" min="100" max="250">
+          </div>
+          <div class="field s-field">
+            <label for="s-age">Age</label>
+            <input type="number" id="s-age" placeholder="e.g. 22" min="10" max="100">
+          </div>
+          <div class="field s-field">
+            <label for="s-goal">Fitness Goal</label>
+            <select id="s-goal">
+              <option value="lose">Lose Weight</option>
+              <option value="maintain">Maintain Weight</option>
+              <option value="gain">Gain Muscle</option>
+            </select>
+          </div>
+        </div>
+        <!-- CO5: Water intake range slider -->
+        <div class="field s-field" style="margin-top:4px">
+          <label for="s-water">Daily Water Goal: <span id="water-label">2.5</span>L</label>
+          <input type="range" id="s-water" min="1" max="5" step="0.5" value="2.5"
+                 oninput="document.getElementById('water-label').innerText = this.value">
+        </div>
+        <button class="btn-primary" style="margin-top:16px" onclick="updateProfile()">&#10003; Save Changes</button>
+      </div>
+
+      <!-- CO5: Toggle switches for notifications / preferences -->
+      <div class="settings-card">
+        <div class="card-title">&#9881;&#65039; Preferences</div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-lbl">Daily Reminders</div>
+            <div class="toggle-sub">Get notified to log workouts and meals</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="tog-reminders" checked onchange="savePref('reminders', this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-lbl">Show CO Labels</div>
+            <div class="toggle-sub">Display course outcome badges in the UI</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="tog-co" checked onchange="toggleCOBadges(this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-lbl">Compact Mode</div>
+            <div class="toggle-sub">Reduce padding for smaller screens</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="tog-compact" onchange="toggleCompact(this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- CO5: Clear data / account management -->
+      <div class="settings-card">
+        <div class="card-title">&#128190; Data Management</div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:8px;">
+          <button class="btn-save" onclick="clearLogs()" style="background:var(--orange); color:white;">
+            &#128465; Clear All Logs
+          </button>
+          <button class="btn-save" onclick="exportJSON()" style="background:var(--blue); color:white;">
+            &#128229; Export JSON
+          </button>
+          <button class="btn-save" onclick="downloadReport()">
+            &#128196; Download Report
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     CO3: JavaScript Programming Essentials
+       - Variables (let, const), data types, operators
+       - Functions, conditionals, loops, arrays
+       - localStorage API, JSON parse/stringify
+     CO4: JavaScript Interactivity
+       - DOM manipulation, event listeners
+       - Dynamic rendering, animations
+     CO5: Advanced Web Development
+       - Modular code, data persistence, chart.js integration
+       - Form validation, export features, responsive behavior
+══════════════════════════════════════════════════════════════ -->
+<script>
+  // ════════════════════════════════════════════
+  // CO3: Variables & Data Types
+  // ════════════════════════════════════════════
+  let isLogin = true;           // CO3: boolean variable
+  let currentUser = null;       // CO3: null type
+  let workoutChart = null;      // CO3: object reference
+  let progressChart = null;
+
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; // CO3: const array
+  const KEY_PREFIX = 'ff_';    // CO3: string constant
+
+  // CO3: Helper function — get user data from localStorage
+  function getData() {
+    return JSON.parse(localStorage.getItem(KEY_PREFIX + currentUser)); // CO3: JSON.parse
+  }
+
+  // CO3: Helper function — save user data
+  function saveData(data) {
+    localStorage.setItem(KEY_PREFIX + currentUser, JSON.stringify(data)); // CO3: JSON.stringify
+  }
+
+  // ════════════════════════════════════════════
+  // CO4: DOM Manipulation — date display
+  // ════════════════════════════════════════════
+  // CO4: Immediately Invoked Function Expression (IIFE)
+  (function initDate() {
+    const now = new Date();   // CO3: Date object
+    const options = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
+    const datePill = document.getElementById('date-pill'); // CO4: DOM selection
+    if (datePill) datePill.innerText = now.toLocaleDateString('en-US', options);
+  })();
+
+  // ════════════════════════════════════════════
+  // CO4: Event Listeners
+  // ════════════════════════════════════════════
+  // CO4: Keyboard event listener
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && document.getElementById('auth-container') &&
+        !document.getElementById('auth-container').classList.contains('hidden')) {
+      handleAuth(e);
+    }
+  });
+
+  // CO4: Input event for live log filtering
+  document.addEventListener('DOMContentLoaded', function() {
+    // CO4: Event delegation — attach once on parent
+    const wList = document.getElementById('workout-list');
+    const dList = document.getElementById('diet-list');
+    if (wList) wList.addEventListener('click', handleListClick);
+    if (dList) dList.addEventListener('click', handleListClick);
+  });
+
+  // ════════════════════════════════════════════
+  // CO3: Auth — Functions, Conditionals
+  // ════════════════════════════════════════════
+  function toggleAuth() {
+    isLogin = !isLogin;    // CO3: boolean toggle
+    // CO4: DOM manipulation
+    document.getElementById('auth-title').innerText = isLogin ? 'Welcome back' : 'Create account';
+    document.getElementById('auth-btn').innerText   = isLogin ? 'Login' : 'Register';
+  }
+
+  function handleAuth(e) {
+    if (e && e.preventDefault) e.preventDefault(); // CO4: prevent default form submit
+
+    // CO3: Variable declaration, string methods
+    const u = document.getElementById('username').value.trim();
+    const p = document.getElementById('password').value;
+
+    // CO3: Conditional statements & validation
+    if (!u || !p) { showToast('&#9888;&#65039; Please fill in all fields'); return; }
+    if (u.length < 3) { showToast('&#9888;&#65039; Username must be at least 3 characters'); return; }
+
+    if (isLogin) {
+      // CO5: localStorage.getItem — web storage API
+      const raw = localStorage.getItem(KEY_PREFIX + u);
+      if (!raw) { showToast('&#10060; User not found. Register first!'); return; }
+      const data = JSON.parse(raw); // CO3: JSON parsing
+      if (data.password !== p) { showToast('&#10060; Incorrect password'); return; }
+      currentUser = u;
+      launchApp();
+    } else {
+      if (localStorage.getItem(KEY_PREFIX + u)) { showToast('&#9888;&#65039; Username already taken'); return; }
+      // CO5: localStorage.setItem — persistent web storage
+      localStorage.setItem(KEY_PREFIX + u, JSON.stringify({
+        password: p,
+        profile: null,
+        logs: [],      // CO3: array
+        prefs: { reminders: true, showCO: true, compact: false, water: 2.5 }
+      }));
+      showToast('&#9989; Account created! Please log in.');
+      toggleAuth();
+    }
+  }
+
+  function launchApp() {
+    const data = getData();
+    // CO4: DOM classList manipulation
+    document.getElementById('auth-container').classList.add('hidden');
+    if (!data.profile) {
+      document.getElementById('profile-container').classList.remove('hidden');
+    } else {
+      renderDashboard();
+    }
+  }
+
+  // ════════════════════════════════════════════
+  // CO3: Profile — Math operations, functions
+  // ════════════════════════════════════════════
+  function saveProfile() {
+    const ageVal    = document.getElementById('age').value;
+    const heightVal = document.getElementById('height').value;
+    const weightVal = document.getElementById('weight').value;
+    const goalVal   = document.getElementById('goal').value;
+
+    // CO3: Form validation with conditional
+    if (!ageVal || !heightVal || !weightVal) {
+      showToast('&#9888;&#65039; Please fill in all profile fields');
+      return;
+    }
+
+    // CO3: Arithmetic operators — BMI formula
+    const hM  = parseFloat(heightVal) / 100;          // CO3: division
+    const w   = parseFloat(weightVal);
+    const bmi = parseFloat((w / (hM * hM)).toFixed(1)); // CO3: toFixed, parseFloat
+
+    const data = getData();
+    data.profile = {
+      age:    parseInt(ageVal),
+      gender: document.getElementById('gender').value,
+      height: parseFloat(heightVal),
+      weight: w,
+      bmi:    bmi,
+      goal:   goalVal
+    };
+    saveData(data);
+
+    document.getElementById('profile-container').classList.add('hidden');
+    renderDashboard();
+    showToast('&#128170; Profile saved! BMI: ' + bmi);
+  }
+
+  // ════════════════════════════════════════════
+  // CO4: DOM Rendering — Dashboard
+  // ════════════════════════════════════════════
+  function renderDashboard() {
+    const data = getData();
+    const p = data.profile;
+
+    // CO4: Multiple DOM updates
+    document.getElementById('main-container').classList.remove('hidden');
+    document.getElementById('user-display').innerText      = currentUser;
+    document.getElementById('user-display-side').innerText = currentUser;
+    document.getElementById('user-avatar').innerText       = currentUser[0].toUpperCase(); // CO3: string method
+
+    // CO4: Dynamic date
+    const now = new Date();
+    const datePill = document.getElementById('date-pill');
+    if (datePill) datePill.innerText = now.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', year:'numeric' });
+
+    // CO3: Assignment & DOM update
+    document.getElementById('bmi-value').innerText  = p.bmi;
+    document.getElementById('meta-weight').innerText = p.weight + ' kg';
+    document.getElementById('meta-height').innerText = p.height + ' cm';
+
+    // CO3: Conditional (if-else if-else) for BMI status
+    const statusEl = document.getElementById('bmi-status');
+    statusEl.className = 'bmi-badge';
+    if (p.bmi < 18.5) {
+      statusEl.innerText = 'Underweight';
+      statusEl.classList.add('under');
+    } else if (p.bmi < 25) {
+      statusEl.innerText = 'Normal Weight';
+    } else if (p.bmi < 30) {
+      statusEl.innerText = 'Overweight';
+      statusEl.classList.add('over');
+    } else {
+      statusEl.innerText = 'Obese';
+      statusEl.classList.add('over');
+    }
+
+    // CO4: Animated BMI gauge update
+    updateBMIGauge(p.bmi);
+
+    generatePlans(data);
+    updateLogUI();
+    initWorkoutChart(data);
+    renderProgress(data);
+    loadSettings(data);
+    applyPrefs(data.prefs || {});
+  }
+
+  // CO4: BMI Gauge visual update
+  function updateBMIGauge(bmi) {
+    // CO3: Math — clamp BMI to percentage
+    const clamped = Math.max(10, Math.min(bmi, 40)); // CO3: Math.max, Math.min
+    const pct = ((clamped - 10) / 30) * 100;          // CO3: arithmetic expression
+    const dot = document.getElementById('bmi-gauge-dot');
+    if (dot) {
+      // CO4: Inline style manipulation
+      setTimeout(function() { dot.style.left = pct + '%'; }, 300); // CO4: setTimeout
+    }
+  }
+
+  // ════════════════════════════════════════════
+  // CO4: Section Switching with DOM + CSS
+  // ════════════════════════════════════════════
+  function switchSection(id, btn) {
+    // CO4: querySelectorAll + forEach — DOM collection iteration
+    document.querySelectorAll('.content-section').forEach(function(s) {
+      s.classList.add('hidden');
+    });
+    document.getElementById(id).classList.remove('hidden');
+
+    document.querySelectorAll('.nav-item:not(.dl-btn)').forEach(function(b) {
+      b.classList.remove('active');
+    });
+    if (btn) btn.classList.add('active');
+
+    // CO5: Lazy render progress chart only when needed
+    if (id === 'progress-section') {
+      renderProgress(getData());
+    }
+  }
+
+  // ════════════════════════════════════════════
+  // CO3: Log Activity — Arrays, push, filter
+  // ════════════════════════════════════════════
+  function logActivity(type) {
+    const inputId = type === 'workout' ? 'exercise' : 'meal'; // CO3: ternary operator
+    const input = document.getElementById(inputId);
+
+    if (!input.value.trim()) {
+      showToast('&#9888;&#65039; Please enter something first');
+      return;
+    }
+
+    const data = getData();
+    // CO3: Array .push() method
+    data.logs.push({
+      type: type,
+      val:  input.value.trim(),
+      date: new Date().toISOString()  // CO3: Date object, toISOString
+    });
+
+    saveData(data);
+    input.value = '';  // CO4: DOM value reset
+    showToast(type === 'workout' ? '&#128170; Workout logged!' : '&#129361; Meal logged!');
+    updateLogUI();
+    initWorkoutChart(data);
+  }
+
+  // CO4: Delete a log entry
+  function handleListClick(e) {
+    // CO4: Event target — event delegation pattern
+    if (e.target.classList.contains('del-btn')) {
+      const idx = parseInt(e.target.getAttribute('data-idx'));
+      const type = e.target.getAttribute('data-type');
+      deleteLog(idx, type);
+    }
+  }
+
+  function deleteLog(logIndex, type) {
+    const data = getData();
+    // CO3: Array .filter() method
+    const filtered = data.logs.filter(function(l) { return l.type === type; });
+    const toRemove = filtered[logIndex];
+    // CO3: Array .findIndex()
+    const globalIdx = data.logs.findIndex(function(l) {
+      return l === toRemove || (l.type === toRemove.type && l.date === toRemove.date && l.val === toRemove.val);
+    });
+    if (globalIdx > -1) {
+      data.logs.splice(globalIdx, 1); // CO3: Array .splice()
+      saveData(data);
+      updateLogUI();
+      initWorkoutChart(data);
+      showToast('&#128465;&#65039; Log entry deleted');
+    }
+  }
+
+  // CO4: Dynamic DOM rendering — activity logs
+  function updateLogUI() {
+    const data = getData();
+    const wList = document.getElementById('workout-list');
+    const dList = document.getElementById('diet-list');
+    wList.innerHTML = '';
+    dList.innerHTML = '';
+
+    // CO3: Array .filter() and .reverse()
+    const workouts = data.logs.filter(function(l) { return l.type === 'workout'; }).slice(-8).reverse();
+    const diets    = data.logs.filter(function(l) { return l.type === 'diet'; }).slice(-8).reverse();
+
+    // CO3: Conditional for empty state
+    if (workouts.length === 0) {
+      wList.innerHTML = '<li><div class="empty-state"><div class="empty-icon">&#128170;</div>No workouts logged yet. Start tracking!</div></li>';
+    } else {
+      // CO3: forEach loop to iterate array
+      workouts.forEach(function(log, i) {
+        const d = new Date(log.date);
+        const t = d.toLocaleDateString('en-US', { month:'short', day:'numeric' }) +
+                  ' &middot; ' + d.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+        // CO4: innerHTML — dynamic HTML generation (template string equivalent)
+        wList.innerHTML += '<li class="activity-item">' +
+          '<span class="adot"></span>' + log.val +
+          '<span class="atime">' + t + '</span>' +
+          '<button class="del-btn" data-idx="' + i + '" data-type="workout" title="Delete">&#10005;</button>' +
+          '</li>';
+      });
+    }
+
+    if (diets.length === 0) {
+      dList.innerHTML = '<li><div class="empty-state"><div class="empty-icon">&#129361;</div>No meals logged yet. Start tracking!</div></li>';
+    } else {
+      diets.forEach(function(log, i) {
+        const d = new Date(log.date);
+        const t = d.toLocaleDateString('en-US', { month:'short', day:'numeric' }) +
+                  ' &middot; ' + d.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+        dList.innerHTML += '<li class="activity-item">' +
+          '<span class="adot diet"></span>' + log.val +
+          '<span class="atime">' + t + '</span>' +
+          '<button class="del-btn" data-idx="' + i + '" data-type="diet" title="Delete">&#10005;</button>' +
+          '</li>';
+      });
+    }
+  }
+
+  // ════════════════════════════════════════════
+  // CO3: Plan Generation — Functions + Conditionals
+  // ════════════════════════════════════════════
+  function generatePlans(data) {
+    const bmi    = data.profile.bmi;
+    const gender = data.profile.gender;
+    const goal   = data.profile.goal || 'maintain';
+
+    // CO3: Variables to store output
+    let calorieGoal, workoutHTML, dietHTML;
+
+    // CO3: Nested if-else conditionals
+    if (bmi < 18.5 || goal === 'gain') {
+      calorieGoal = gender === 'female' ? 2200 : 2600;
+      workoutHTML = '<strong>&#127947; Strength &amp; Mass Building</strong>Compound training 3–4x/week is your priority.<br>&#8226; Squats, Deadlifts, Bench Press — 4 sets x 8–10 reps<br>&#8226; Pull-ups &amp; Rows — 3 sets x 10 reps<br>&#8226; Rest 60–90 sec between sets. Limit cardio to 1–2 sessions/week.';
+      dietHTML    = '<strong>&#129385; High-Calorie Nutrient-Dense Diet</strong>Focus on quality calorie surplus:<br>&#8226; Breakfast: Oats, banana, peanut butter, whole milk<br>&#8226; Lunch: Rice, lentils, chicken/paneer, avocado<br>&#8226; Dinner: Pasta, eggs, nuts &amp; seeds<br>&#8226; Snack: Protein shake, whole grain toast';
+    } else if (bmi < 25 || goal === 'maintain') {
+      calorieGoal = gender === 'female' ? 2000 : 2400;
+      workoutHTML = '<strong>&#9889; Strength, Tone &amp; Conditioning</strong>Balanced routine to stay at peak fitness:<br>&#8226; 3x strength — Upper/Lower/Full-body split<br>&#8226; 2x cardio — 30 min jog, cycling or swimming<br>&#8226; 1x active recovery — yoga, walks, stretching';
+      dietHTML    = '<strong>&#127807; Balanced Maintenance Diet</strong>Variety and consistency is key:<br>&#8226; Breakfast: Greek yoghurt, granola, fresh fruit<br>&#8226; Lunch: Grilled protein, quinoa, leafy salad<br>&#8226; Dinner: Stir-fry with veggies &amp; brown rice<br>&#8226; Aim 2.5L water &amp; limit processed food';
+    } else {
+      calorieGoal = gender === 'female' ? 1600 : 1900;
+      workoutHTML = '<strong>&#128293; Cardio &amp; Fat Burn Focus</strong>Prioritise sustained calorie burn:<br>&#8226; 4–5x cardio: 40 min brisk walk, jog, HIIT, or cycling<br>&#8226; 2x full-body circuit (lighter weights, higher reps 15–20)<br>&#8226; Keep rest periods short (30–45 sec). Stay active daily.';
+      dietHTML    = '<strong>&#129382; Low-Calorie High-Volume Diet</strong>Eat more food, fewer calories:<br>&#8226; Breakfast: Egg whites, spinach, whole grain toast<br>&#8226; Lunch: Large salad, grilled chicken, lemon dressing<br>&#8226; Dinner: Steamed fish, roasted veg, lentil soup<br>&#8226; Snack: Cucumber, carrot, hummus';
+    }
+
+    // CO4: DOM updates
+    document.getElementById('calorie-goal').innerText         = calorieGoal.toLocaleString();
+    document.getElementById('workout-suggestion').innerHTML   = workoutHTML;
+    document.getElementById('diet-recommendation').innerHTML  = dietHTML;
+  }
+
+  // ════════════════════════════════════════════
+  // CO5: Chart.js Integration — External Library
+  // ════════════════════════════════════════════
+  function initWorkoutChart(data) {
+    const ctx = document.getElementById('workoutChart');
+    if (!ctx) return;
+
+    // CO3: Array initialisation + loop
+    const counts = new Array(12).fill(0); // CO3: Array constructor
+
+    // CO3: forEach loop
+    data.logs.forEach(function(l) {
+      if (l.type === 'workout') {
+        counts[new Date(l.date).getMonth()]++; // CO3: array index increment
+      }
+    });
+
+    if (workoutChart) workoutChart.destroy(); // CO5: cleanup before re-render
+
+    // CO5: Chart.js — advanced library usage
+    workoutChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: MONTHS,
+        datasets: [{
+          label: 'Workouts',
+          data: counts,
+          backgroundColor: 'rgba(79,255,176,0.15)',
+          borderColor: '#4fffb0',
+          borderWidth: 2,
+          borderRadius: 8,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#0a0f1e',
+            titleColor: '#4fffb0',
+            bodyColor: 'rgba(255,255,255,0.7)',
+            borderColor: 'rgba(79,255,176,0.2)',
+            borderWidth: 1,
+            cornerRadius: 10,
+            padding: 12
+          }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: { stepSize: 1, color: '#64748b', font: { size: 12 } }, grid: { color: 'rgba(0,0,0,0.04)' } },
+          x: { ticks: { color: '#64748b', font: { size: 12 } }, grid: { display: false } }
+        },
+        animation: { duration: 800, easing: 'easeInOutQuart' } // CO5: chart animation
+      }
+    });
+  }
+
+  // ════════════════════════════════════════════
+  // CO5: Progress Section — Data Analytics
+  // ════════════════════════════════════════════
+  function renderProgress(data) {
+    if (!data || !data.profile) return;
+    const logs = data.logs;
+
+    // CO3: Array .filter() and .length
+    const totalWorkouts = logs.filter(function(l) { return l.type === 'workout'; }).length;
+    const totalMeals    = logs.filter(function(l) { return l.type === 'diet'; }).length;
+
+    // CO3: Arithmetic for streak calculation
+    const thisWeek = logs.filter(function(l) {
+      const d = new Date(l.date);
+      const now = new Date();
+      const diff = (now - d) / (1000 * 60 * 60 * 24); // CO3: time math
+      return l.type === 'workout' && diff <= 7;
+    }).length;
+
+    // CO4: Dynamic card generation
+    const cards = [
+      { label: 'Total Workouts', val: totalWorkouts, fill: Math.min(totalWorkouts * 5, 100), sub: 'Sessions logged' },
+      { label: 'Meals Tracked',  val: totalMeals,    fill: Math.min(totalMeals * 4, 100),    sub: 'Meals logged' },
+      { label: 'This Week',      val: thisWeek,       fill: (thisWeek / 7) * 100,             sub: 'Workouts in 7 days' }
+    ];
+
+    const container = document.getElementById('progress-cards');
+    if (!container) return;
+    container.innerHTML = '';
+
+    // CO3: forEach loop for card rendering
+    cards.forEach(function(c) {
+      const card = document.createElement('div'); // CO4: createElement
+      card.className = 'progress-card';
+      card.innerHTML =
+        '<div class="pc-label">' + c.label + '</div>' +
+        '<div class="pc-val">' + c.val + '</div>' +
+        '<div class="pc-bar"><div class="pc-fill" id="pfill-' + c.label.replace(/\s/g,'') + '" style="width:0%"></div></div>' +
+        '<div class="pc-sub">' + c.sub + '</div>';
+      container.appendChild(card); // CO4: appendChild DOM method
+
+      // CO4: setTimeout — deferred animation
+      setTimeout(function() {
+        const fill = document.getElementById('pfill-' + c.label.replace(/\s/g,''));
+        if (fill) fill.style.width = c.fill + '%';
+      }, 100);
+    });
+
+    // CO5: Line chart for weekly calories
+    const pCtx = document.getElementById('progressChart');
+    if (!pCtx) return;
+
+    // CO3: Array.from + map — build weekly data
+    const weeklyData = Array.from({ length: 7 }, function(_, i) { // CO3: Array.from
+      const d = new Date();
+      d.setDate(d.getDate() - (6 - i));
+      const dayLogs = logs.filter(function(l) {
+        return l.type === 'workout' && new Date(l.date).toDateString() === d.toDateString();
+      });
+      return dayLogs.length * 300; // CO3: multiplication — 300 kcal per workout
+    });
+
+    const weekLabels = Array.from({ length: 7 }, function(_, i) {
+      const d = new Date();
+      d.setDate(d.getDate() - (6 - i));
+      return d.toLocaleDateString('en-US', { weekday: 'short' });
+    });
+
+    if (progressChart) progressChart.destroy();
+    progressChart = new Chart(pCtx, {
+      type: 'line',
+      data: {
+        labels: weekLabels,
+        datasets: [{
+          label: 'Est. Calories Burned',
+          data: weeklyData,
+          borderColor: '#4facfe',
+          backgroundColor: 'rgba(79,172,254,0.08)',
+          borderWidth: 2.5,
+          pointBackgroundColor: '#4facfe',
+          pointRadius: 5,
+          fill: true,
+          tension: 0.4  // CO5: smooth curve
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: { backgroundColor: '#0a0f1e', titleColor: '#4facfe', bodyColor: 'rgba(255,255,255,0.7)', cornerRadius: 10, padding: 12 }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: { color: '#64748b' }, grid: { color: 'rgba(0,0,0,0.04)' } },
+          x: { ticks: { color: '#64748b' }, grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  // ════════════════════════════════════════════
+  // CO5: Settings — localStorage persistence
+  // ════════════════════════════════════════════
+  function loadSettings(data) {
+    var p = data.profile;
+    if (!p) return;
+    // CO4: Pre-fill settings form — use setTimeout to ensure DOM is ready
+    setTimeout(function() {
+      var swEl = document.getElementById('s-weight');
+      var shEl = document.getElementById('s-height');
+      var saEl = document.getElementById('s-age');
+      var sgEl = document.getElementById('s-goal');
+      if (swEl) swEl.value = p.weight;
+      if (shEl) shEl.value = p.height;
+      if (saEl) saEl.value = p.age;
+      if (sgEl) {
+        for (var i = 0; i < sgEl.options.length; i++) {
+          sgEl.options[i].selected = (sgEl.options[i].value === (p.goal || 'maintain'));
+        }
+      }
+      var prefs = data.prefs || {};
+      var waterVal = prefs.water || 2.5;
+      var waterSlider = document.getElementById('s-water');
+      var waterLabel  = document.getElementById('water-label');
+      if (waterSlider) waterSlider.value = waterVal;
+      if (waterLabel)  waterLabel.innerText = waterVal;
+    }, 50);
+  }
+
+  function updateProfile() {
+    var swEl  = document.getElementById('s-weight');
+    var shEl  = document.getElementById('s-height');
+    var saEl  = document.getElementById('s-age');
+    var sgEl  = document.getElementById('s-goal');
+    var sw2El = document.getElementById('s-water');
+
+    var sw  = swEl  ? swEl.value.trim()  : '';
+    var sh  = shEl  ? shEl.value.trim()  : '';
+    var sa  = saEl  ? saEl.value.trim()  : '';
+    var sg  = sgEl  ? sgEl.value         : 'maintain';
+    var sw2 = sw2El ? sw2El.value        : '2.5';
+
+    // CO3: Validation — check required fields
+    if (!sw || !sh || !sa) {
+      showToast('\u26a0\ufe0f Please fill in Weight, Height and Age');
+      [swEl, shEl, saEl].forEach(function(el) {
+        if (el && !el.value.trim()) {
+          el.style.borderColor = 'var(--orange)';
+          setTimeout(function() { el.style.borderColor = ''; }, 2500);
+        }
+      });
+      return;
+    }
+
+    var wNum = parseFloat(sw);
+    var hNum = parseFloat(sh);
+    var aNum = parseInt(sa);
+
+    if (wNum < 30 || wNum > 300)  { showToast('\u26a0\ufe0f Weight must be 30-300 kg'); return; }
+    if (hNum < 100 || hNum > 250) { showToast('\u26a0\ufe0f Height must be 100-250 cm'); return; }
+    if (aNum < 10  || aNum > 100) { showToast('\u26a0\ufe0f Age must be 10-100'); return; }
+
+    var hM = hNum / 100;
+    var newBMI = parseFloat((wNum / (hM * hM)).toFixed(1));
+
+    var data = getData();
+    if (!data.profile) data.profile = {};
+
+    // CO5: Persist updated profile to localStorage
+    data.profile.weight = wNum;
+    data.profile.height = hNum;
+    data.profile.age    = aNum;
+    data.profile.goal   = sg;
+    data.profile.bmi    = newBMI;
+    data.prefs = data.prefs || {};
+    data.prefs.water = parseFloat(sw2);
+
+    saveData(data);
+    renderDashboard();
+    switchSection('bmi-section', document.querySelector('.nav-item'));
+    showToast('\u2705 Profile updated! New BMI: ' + newBMI);
+  }
+
+  function savePref(key, value) {
+    const data = getData();
+    data.prefs = data.prefs || {};
+    data.prefs[key] = value; // CO3: object property assignment
+    saveData(data);
+  }
+
+  function applyPrefs(prefs) {
+    // CO4: Toggle CO badges visibility
+    const showCO = prefs.showCO !== false;
+    document.querySelectorAll('.co-badge').forEach(function(el) {
+      el.style.display = showCO ? 'inline-block' : 'none';
+    });
+    const tog = document.getElementById('tog-co');
+    if (tog) tog.checked = showCO;
+
+    const togC = document.getElementById('tog-compact');
+    if (togC) togC.checked = prefs.compact || false;
+    if (prefs.compact) document.body.style.setProperty('--radius', '10px');
+  }
+
+  function toggleCOBadges(show) {
+    document.querySelectorAll('.co-badge').forEach(function(el) {
+      el.style.display = show ? 'inline-block' : 'none';
+    });
+    savePref('showCO', show);
+  }
+
+  function toggleCompact(on) {
+    document.body.style.setProperty('--radius', on ? '10px' : '18px'); // CO4: CSS variable manipulation
+    savePref('compact', on);
+  }
+
+  // ════════════════════════════════════════════
+  // CO5: Data Management — Export / Clear
+  // ════════════════════════════════════════════
+  function clearLogs() {
+    // CO4: Window confirm — browser dialog
+    if (!window.confirm('Are you sure you want to delete all logs? This cannot be undone.')) return;
+    const data = getData();
+    data.logs = []; // CO3: reset array
+    saveData(data);
+    updateLogUI();
+    initWorkoutChart(data);
+    showToast('&#128465;&#65039; All logs cleared');
+  }
+
+  // CO5: Export data as JSON file
+  function exportJSON() {
+    const data = getData();
+    // CO3: JSON.stringify with formatting
+    const jsonStr = JSON.stringify({ user: currentUser, exported: new Date().toISOString(), data: data }, null, 2);
+    // CO5: Blob API — advanced browser API
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href     = url;
+    a.download = 'FitFlow_' + currentUser + '_data.json';
+    a.click();
+    URL.revokeObjectURL(url); // CO5: cleanup object URL
+    showToast('&#128229; JSON data exported!');
+  }
+
+  // CO5: Generate text report and download
+  function downloadReport() {
+    const data = getData();
+    if (!data || !data.profile) { showToast('&#9888;&#65039; No profile data to export'); return; }
+    const p = data.profile;
+    const bmiStatus = p.bmi < 18.5 ? 'Underweight' : p.bmi < 25 ? 'Normal Weight' : p.bmi < 30 ? 'Overweight' : 'Obese';
+
+    // CO3: Array of strings, joined with newline
+    const lines = [
+      '='.repeat(42),
+      '         FITFLOW HEALTH REPORT',
+      '='.repeat(42),
+      '',
+      'User       : ' + currentUser,
+      'Generated  : ' + new Date().toLocaleString(),
+      '',
+      '-- PROFILE ' + '-'.repeat(30),
+      'Age        : ' + p.age + ' years',
+      'Gender     : ' + p.gender.charAt(0).toUpperCase() + p.gender.slice(1),
+      'Height     : ' + p.height + ' cm',
+      'Weight     : ' + p.weight + ' kg',
+      'BMI        : ' + p.bmi + ' (' + bmiStatus + ')',
+      'Goal       : ' + (p.goal || 'maintain'),
+      '',
+      '-- WORKOUT LOGS ' + '-'.repeat(25),
+    ];
+
+    const workouts = data.logs.filter(function(l) { return l.type === 'workout'; });
+    if (workouts.length === 0) {
+      lines.push('  No workouts logged.');
+    } else {
+      // CO3: forEach with index
+      workouts.slice(-15).forEach(function(l, i) {
+        lines.push('  ' + (i + 1) + '. ' + new Date(l.date).toLocaleDateString() + ' — ' + l.val);
+      });
+    }
+
+    lines.push('');
+    lines.push('-- DIET LOGS ' + '-'.repeat(28));
+
+    const diets = data.logs.filter(function(l) { return l.type === 'diet'; });
+    if (diets.length === 0) {
+      lines.push('  No meals logged.');
+    } else {
+      diets.slice(-15).forEach(function(l, i) {
+        lines.push('  ' + (i + 1) + '. ' + new Date(l.date).toLocaleDateString() + ' — ' + l.val);
+      });
+    }
+
+    lines.push('');
+    lines.push('='.repeat(42));
+    lines.push('     Stay consistent. Stay fit.');
+    lines.push('='.repeat(42));
+
+    // CO5: Blob + URL API for file download
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url;
+    a.download = 'FitFlow_' + currentUser + '_Report.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('&#128196; Report downloaded!');
+  }
+
+  // ════════════════════════════════════════════
+  // CO4: Toast Notification — DOM insertion
+  // ════════════════════════════════════════════
+  function showToast(msg) {
+    // CO4: Remove existing toast
+    const existing = document.querySelector('.toast');
+    if (existing) existing.remove(); // CO4: DOM removal
+
+    const t = document.createElement('div'); // CO4: createElement
+    t.className   = 'toast';
+    t.innerHTML   = msg;
+
+    document.body.appendChild(t); // CO4: appendChild
+
+    // CO4: setTimeout — timed DOM removal
+    setTimeout(function() {
+      if (t.parentNode) {
+        t.style.opacity = '0';
+        t.style.transform = 'translateY(10px)';
+        t.style.transition = 'all 0.3s';
+        setTimeout(function() { if (t.parentNode) t.remove(); }, 300);
+      }
+    }, 3000);
+  }
+
+  // CO3: Logout — simple function
+  function logout() {
+    currentUser = null; // CO3: null assignment
+    location.reload();  // CO4: window.location browser API
+  }
+</script>
+
+</body>
+</html>
